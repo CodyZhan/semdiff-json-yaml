@@ -1,0 +1,161 @@
+{
+  "name": "semdiff-json-yaml",
+  "displayName": "SemDiff — Semantic JSON, YAML & JSONL Diff",
+  "description": "100% local semantic diff for JSON, JSONC, YAML & JSONL. Ignores key order, aligns arrays by ID, filters noisy fields, diffs with Git HEAD or clipboard, and exports AI-ready diffs.",
+  "version": "0.2.1",
+  "publisher": "zodz-dev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CodyZhan/semdiff-json-yaml.git"
+  },
+  "homepage": "https://github.com/CodyZhan/semdiff-json-yaml#readme",
+  "bugs": {
+    "url": "https://github.com/CodyZhan/semdiff-json-yaml/issues"
+  },
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Formatters",
+    "Visualization"
+  ],
+  "keywords": [
+    "json diff",
+    "json compare",
+    "yaml diff",
+    "jsonl diff",
+    "semantic diff",
+    "jsonc",
+    "compare json",
+    "api diff",
+    "diff",
+    "clipboard diff"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "semdiff.compareSelected",
+        "title": "SemDiff: Semantic Diff Selected Files",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "semdiff.compareWithClipboard",
+        "title": "SemDiff: Semantic Diff with Clipboard",
+        "icon": "$(clippy)"
+      },
+      {
+        "command": "semdiff.compareWithGitHead",
+        "title": "SemDiff: Semantic Diff with Git HEAD",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "semdiff.compareActiveWithFile",
+        "title": "SemDiff: Semantic Diff Active File With..."
+      },
+      {
+        "command": "semdiff.openScratchpad",
+        "title": "SemDiff: Open Offline Diff Scratchpad"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "semdiff.compareSelected",
+          "when": "explorerResourceIsFolder == false",
+          "group": "7_compare@1"
+        },
+        {
+          "command": "semdiff.compareWithClipboard",
+          "when": "resourceExtname =~ /\\.(json|jsonc|yaml|yml|jsonl|ndjson)$/i",
+          "group": "7_compare@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "semdiff.compareWithClipboard",
+          "when": "resourceExtname =~ /\\.(json|jsonc|yaml|yml|jsonl|ndjson)$/i || editorLangId == json || editorLangId == jsonc || editorLangId == yaml || editorLangId == jsonl",
+          "group": "1_modification@90"
+        },
+        {
+          "command": "semdiff.compareWithGitHead",
+          "when": "resourceExtname =~ /\\.(json|jsonc|yaml|yml|jsonl|ndjson)$/i || editorLangId == json || editorLangId == jsonc || editorLangId == yaml || editorLangId == jsonl",
+          "group": "1_modification@91"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "semdiff.compareWithGitHead",
+          "when": "resourceExtname =~ /\\.(json|jsonc|yaml|yml|jsonl|ndjson)$/i || editorLangId == json || editorLangId == jsonc || editorLangId == yaml || editorLangId == jsonl",
+          "group": "navigation@100"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "SemDiff",
+      "properties": {
+        "semdiff.defaultIgnoreFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "timestamp",
+            "created_at",
+            "createdAt",
+            "updated_at",
+            "updatedAt",
+            "request_id",
+            "requestId",
+            "trace_id",
+            "traceId",
+            "uuid",
+            "etag",
+            "duration_ms"
+          ],
+          "description": "Field names ignored when 'Ignore Volatile Fields' preset is enabled."
+        },
+        "semdiff.preferredArrayKeyFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "id",
+            "key",
+            "name",
+            "slug",
+            "path",
+            "code",
+            "_id",
+            "uuid",
+            "email"
+          ],
+          "description": "Candidate fields used to automatically align array objects semantically."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node esbuild.mjs --test && node --test dist-test/diffEngine.test.js",
+    "package": "npm run build && npx @vscode/vsce package --allow-missing-repository"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "jsonc-parser": "^3.3.1"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2"
+  }
+}
